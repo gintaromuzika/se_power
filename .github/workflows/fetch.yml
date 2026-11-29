@@ -1,0 +1,41 @@
+
+name: Huawei SE power data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Huawei data
+        env:
+          HUAWEI_KIOSK_URL: ${{ secrets.HUAWEI_KIOSK_URL }}
+        run: |
+          if [ -z "$HUAWEI_KIOSK_URL" ]; then
+            echo "Huawei URL secret missing"
+            exit 1
+          fi
+
+          curl -fLsS --max-time 30 \
+            "$HUAWEI_KIOSK_URL" \
+            -o kiosk-response.txt
+
+      - name: Save data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kiosk-response.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Huawei power data"
+            git push
+          fi
