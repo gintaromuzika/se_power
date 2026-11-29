@@ -17,20 +17,31 @@
 
 <script>
 async function update() {
+  const status = document.getElementById("status");
+  const power = document.getElementById("power");
+
   try {
-    const r = await fetch("./power.txt?t=" + Date.now());
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    const url = new URL("power.txt", window.location.href);
+    url.searchParams.set("t", Date.now());
 
-    const data = await r.text();
+    const response = await fetch(url);
 
-    document.getElementById("power").textContent = data.trim();
-    document.getElementById("status").textContent = "Duomenys gauti";
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const value = (await response.text()).trim();
+
+    if (!value) throw new Error("Tuščias duomenų failas");
+
+    power.textContent = value;
+    status.textContent = "Duomenys gaunami sėkmingai";
     document.getElementById("time").textContent =
       "Atnaujinta: " + new Date().toLocaleTimeString("lt-LT");
 
-  } catch(e) {
-    document.getElementById("power").textContent = "Klaida";
-    document.getElementById("status").textContent = e.message;
+  } catch (error) {
+    power.textContent = "Klaida";
+    status.textContent = error.message;
   }
 }
 
