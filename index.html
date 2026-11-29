@@ -1,31 +1,39 @@
+
 <!DOCTYPE html>
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SE momentinė galia</title>
 </head>
-<body style="font-family:Arial;text-align:center">
+<body style="font-family:Arial;text-align:center;padding:30px">
 <h2>Momentinė SE galia</h2>
-<div id="power" style="font-size:48px;color:red">Tikrinama...</div>
-<div id="status">Jungiamasi prie Huawei...</div>
+
+<div id="power" style="font-size:64px;color:green;font-weight:bold">
+--
+</div>
+<div id="status">Jungiamasi...</div>
+<div id="time"></div>
 
 <script>
-const url = "https://uni003eu5.fusionsolar.huawei.com/rest/pvms/web/kiosk/v1/station-kiosk-file?kk=H46q1rn8vJm3h82Hot5K58bclPpKJjD2";
-
 async function update() {
   try {
-    const r = await fetch(url);
+    const r = await fetch("./power.txt?t=" + Date.now());
     if (!r.ok) throw new Error("HTTP " + r.status);
+
     const data = await r.text();
-    document.getElementById("power").textContent =
-      data.includes("currentPower") ? "Duomenys gauti" : "Ieškoma galios rodmens";
-    document.getElementById("status").textContent =
-      data.slice(0, 500);
+
+    document.getElementById("power").textContent = data.trim();
+    document.getElementById("status").textContent = "Duomenys gauti";
+    document.getElementById("time").textContent =
+      "Atnaujinta: " + new Date().toLocaleTimeString("lt-LT");
+
   } catch(e) {
     document.getElementById("power").textContent = "Klaida";
     document.getElementById("status").textContent = e.message;
   }
 }
+
 update();
 setInterval(update, 30000);
 </script>
