@@ -21,21 +21,34 @@ jobs:
         env:
           HUAWEI_KIOSK_URL: ${{ secrets.HUAWEI_KIOSK_URL }}
         run: |
-          if [ -z "$HUAWEI_KIOSK_URL" ]; then
-            echo "Huawei URL secret missing"
-            exit 1
-          fi
-
           curl -fLsS --max-time 30 \
             "$HUAWEI_KIOSK_URL" \
             -o kiosk-response.txt
+
+      - name: Extract real-time power
+        run: |
+          python3 - <<'PY'
+          import json
+          import html
+
+          with open("kiosk-response.txt", encoding="utf-8") as f:
+              response = json.load(f)
+
+          data = json.loads(html.unescape(response["data"]))
+          power = data["realKpi"]["realTimePower"]
+
+          with open("power.txt", "w", encoding="utf-8") as f:
+              f.write(f"{float(power):.2f} kW")
+
+          print("Momentine galia:", power, "kW")
+          PY
 
       - name: Save data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add kiosk-response.txt
+          git add kiosk-response.txt power.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Update Huawei power data"
+            git commit -m "Update Huawei real-time power"
             git push
           fi
